@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polytopia Asymmetric Calc</title>
+  <style>
+    body { margin:0; font-family: system-ui, sans-serif; display:flex; height:100vh; background:#111; color:#eee; }
+    .side { flex:1; border:2px solid #444; padding:15px; overflow:auto; min-height:100vh; }
+    .library { flex:0 0 180px; background:#1a1a1a; padding:10px; overflow:auto; }
+    .unit { width:64px; height:64px; background:#333; margin:6px; display:flex; align-items:center; justify-content:center; 
+            border-radius:8px; cursor:grab; font-size:10px; text-align:center; border:2px solid #555; }
+    .unit.dragging { opacity:0.5; }
+    #you { background: rgba(0,100,200,0.2); }
+    #enemy { background: rgba(200,50,50,0.2); }
+    #calc { width:320px; background:#222; padding:15px; overflow:auto; border-left:3px solid #666; }
+  </style>
+</head>
+<body>
+  <div class="library" id="library">Unit Library<br>(drag to sides)</div>
+  
+  <div class="side" id="you">Your Army<br>Drop units here</div>
+  
+  <div id="calc">
+    <h3>Battle Results</h3>
+    <div id="results">Drop units on both sides to calculate</div>
+  </div>
+  
+  <div class="side" id="enemy">Enemy Army<br>Drop units here</div>
+
+  <script>
+    const units = ["Warrior", "Rider", "Archer", "Defender", "Swordsman", "Catapult"];
+    
+    // Build library
+    const lib = document.getElementById('library');
+    units.forEach(name => {
+      const u = document.createElement('div');
+      u.className = 'unit';
+      u.draggable = true;
+      u.textContent = name;
+      u.ondragstart = e => e.dataTransfer.setData('text', name);
+      lib.appendChild(u);
+    });
+
+    // Drag and drop for sides
+    document.querySelectorAll('.side').forEach(side => {
+      side.ondragover = e => e.preventDefault();
+      side.ondrop = e => {
+        e.preventDefault();
+        const name = e.dataTransfer.getData('text');
+        const u = document.createElement('div');
+        u.className = 'unit';
+        u.draggable = true;
+        u.textContent = name;
+        u.ondragstart = ev => ev.dataTransfer.setData('text', name);
+        side.appendChild(u);
+        updateCalc();
+      };
+    });
+
+    function updateCalc() {
+      document.getElementById('results').innerHTML = `
+        Your side: ${document.getElementById('you').querySelectorAll('.unit').length} units<br>
+        Enemy side: ${document.getElementById('enemy').querySelectorAll('.unit').length} units<br><br>
+        <em>Full combat math coming next...</em>
+      `;
+    }
+  </script>
+</body>
+</html>
